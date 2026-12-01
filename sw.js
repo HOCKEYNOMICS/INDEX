@@ -1,5 +1,5 @@
-// Hockeynomics app helper · site version b95457e5b3 · 2026-12-01
-const CACHE = 'hockeynomics-b95457e5b3';
+// Hockeynomics app helper · site version fb7d7071ec · 2026-12-01
+const CACHE = 'hockeynomics-fb7d7071ec';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
