@@ -1,7 +1,7 @@
 {
- "name": "Hockeynomics \u00b7 No More Kids Play",
- "short_name": "Hockeynomics",
- "description": "No More Kids Play fantasy hockey hub: standings, forecasts, matchups, grades and P.A.M player grades.",
+ "name": "Corsi Nostra · Advanced Hockey Stats",
+ "short_name": "Corsi Nostra",
+ "description": "Corsi Nostra: advanced hockey stats, P.A.M player grades, fantasy hockey tools and the No More Kids Play league hub.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
