@@ -472,6 +472,7 @@ body.ncmode .wkpick2,body.ncmode #gzbtn,body.ncmode .subnav{display:none!importa
 .nc-ld2w{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .nc-ctlcard .nc-tctl{margin-top:0;padding-top:0;border-top:0}
 .nc-movers li{grid-template-columns:26px minmax(0,1.4fr) 64px minmax(40px,.8fr) 52px}.nc-mvg{font-size:12.5px;color:#4B5563;white-space:nowrap;text-align:right}.nc-mvg b{color:#0B1F3A}
+.rk-wkd{font-size:13px;color:var(--navy);background:#F3F6FA;border-radius:8px;padding:7px 10px;margin:4px 0 2px;min-height:18px}.rk-wkd b{font-weight:800}
 .cbpin{position:fixed;top:0;z-index:80;display:none;border-radius:0 0 14px 14px;overflow:hidden;box-shadow:0 8px 22px rgba(11,31,58,.28)}.cbpin.on{display:block}
 .cbpin-h{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;background:linear-gradient(90deg,var(--navy),#16325A);color:#fff;border-bottom:3px solid var(--red)}.cbpin-n{flex:1;min-width:0}.cbpin-n b{display:block;font:700 17px/1.15 Oswald,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbpin-n small{display:block;font-size:11.5px;color:#C9D4E3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cbpin-g{flex:none;min-width:44px;text-align:center;font:700 18px/1 Oswald,Inter,sans-serif;color:#fff;padding:7px 8px;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}.cbpin-x{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;cursor:pointer}
@@ -10835,21 +10836,29 @@ function rkSkaterInner(key){ const st = RKS[key], D = rkData(), o = rkSk(st.id),
     <div class="rk-sub">The rest of his game <span class="muted">percentile among ${pos === 'D' ? 'defencemen' : 'forwards'} with 100+ minutes</span></div>${bars}
     <div class="rk-sub">Week by week</div>${rkWeeks(st.id, 's')}`; }
 
+/* Dec 12 2026 (user: "tap a bar for the week doesn't do anything"; the bars only had hover tooltips): each week has a full-height
+   tap zone; tapping it highlights the week and shows its numbers in the line under the chart (the latest week is shown at first). */
+const rkHits = (W, w, txt) => W.map((x, i) => `<rect class="rk-hit" data-rkwt="${esc(txt[i])}" x="${i * w}" y="0" width="${w}" height="50" fill="transparent" style="cursor:pointer"><title>${esc(txt[i].replace(/<[^>]+>/g, ''))}</title></rect>`).join('');
+const rkWkDet = has => { let i = has.length - 1; while (i > 0 && !has[i]) i--; return `<div class="rk-wkd" data-rkwi="${i}"></div>`; };
+function rkWkSel(svg, i){ const hits = svg.querySelectorAll('.rk-hit'), d = svg.nextElementSibling; if (!hits[i] || !d || !d.classList.contains('rk-wkd')) return;
+  hits.forEach((h, j) => h.setAttribute('fill', j === i ? 'rgba(30,79,160,.10)' : 'transparent')); d.innerHTML = hits[i].dataset.rkwt; }
+document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.rk-wk .rk-hit'); if (!h) return; e.stopPropagation(); const svg = h.closest('svg'); rkWkSel(svg, [...svg.querySelectorAll('.rk-hit')].indexOf(h)); }, true);
+new MutationObserver(() => document.querySelectorAll('.rk-wkd[data-rkwi]').forEach(d => { const i = +d.dataset.rkwi; d.removeAttribute('data-rkwi'); const svg = d.previousElementSibling; if (svg) rkWkSel(svg, i); })).observe(document.body, {childList: true, subtree: true});
 function rkWeeks(id, kind){ const D = rkData(), R = D.R, W = R.weeks, A = (kind === 's' ? R.skw : R.gkw)[id]; if (!A) return '<div class="muted" style="font-size:12px">No games yet.</div>';
   const w = 100 / W.length;
   if (kind === 's') { const ppg = A.map(a => a[0] ? a[1] / a[0] : 0), xpg = A.map(a => a[0] ? a[2] / 10 / a[0] : 0), mx = Math.max(.5, ...ppg, ...xpg);
     const bars = A.map((a, i) => a[0] ? `<rect x="${i * w + w * .18}" y="${40 - ppg[i] / mx * 36}" width="${w * .64}" height="${ppg[i] / mx * 36}" fill="#1E4FA0" rx=".6"><title>Week ${W[i]}: ${a[0]} GP, ${a[1]} points, ${(a[2] / 10).toFixed(1)} ixG, ${Math.round(a[3] / a[0])} min a game</title></rect>` : '').join('');
     const pts = A.map((a, i) => a[0] ? `${i * w + w / 2},${40 - xpg[i] / mx * 36}` : null).filter(Boolean).join(' ');
     return `<svg viewBox="0 0 100 50" class="rk-wk" role="img" aria-label="Points and expected goals per game, week by week"><line x1="0" y1="40" x2="100" y2="40" stroke="#C9D3DE" stroke-width=".3"/>${bars}<polyline points="${pts}" fill="none" stroke="#C8102E" stroke-width=".8"/>${A.map((a, i) => a[0] ? `<circle cx="${i * w + w / 2}" cy="${40 - xpg[i] / mx * 36}" r=".9" fill="#C8102E"/>` : '').join('')}
-      ${W.map((x, i) => `<text x="${i * w + w / 2}" y="47" font-size="3.2" text-anchor="middle" fill="#5A6472">W${x}</text>`).join('')}</svg>
-      <div class="rk-leg"><span><i class="pb"></i>Points per game</span><span><i class="px"></i>Expected goals per game</span><span class="muted">tap a bar for the week</span></div>`; }
+      ${W.map((x, i) => `<text x="${i * w + w / 2}" y="47" font-size="3.2" text-anchor="middle" fill="#5A6472">W${x}</text>`).join('')}${rkHits(W, w, A.map((a, i) => a[0] ? `<b>Week ${W[i]}</b> · ${a[0]} GP · <b>${a[1]}</b> point${a[1] === 1 ? '' : 's'} (${ppg[i].toFixed(2)}/gp) · ${(a[2] / 10).toFixed(1)} ixG · ${mmss(a[3] / a[0])} a game` : `<b>Week ${W[i]}</b> · no games`))}</svg>
+      ${rkWkDet(A.map(a => a[0]))}<div class="rk-leg"><span><i class="pb"></i>Points per game</span><span><i class="px"></i>Expected goals per game</span><span class="muted">tap a bar for the week</span></div>`; }
   const sv = A.map(a => a[2] ? a[1] / a[2] : null), gx = A.map(a => (a[3] / 10 - a[4]));
   const L = (() => { let s = 0, n = 0; Object.values(R.gkw).forEach(B => B.forEach(b => { s += b[1]; n += b[2]; })); return n ? s / n : .9; })();
   const y = v => 40 - Math.max(0, Math.min(1, (v - .84) / .12)) * 36;
   return `<svg viewBox="0 0 100 50" class="rk-wk" role="img" aria-label="Save percentage week by week"><line x1="0" y1="${y(L)}" x2="100" y2="${y(L)}" stroke="#8C96A3" stroke-dasharray="1.2 1" stroke-width=".35"/>
     ${A.map((a, i) => sv[i] != null ? `<rect x="${i * w + w * .18}" y="${Math.min(y(sv[i]), y(L))}" width="${w * .64}" height="${Math.abs(y(sv[i]) - y(L)) || .4}" fill="${sv[i] >= L ? '#2E8B57' : '#C8102E'}" rx=".5"><title>Week ${W[i]}: ${a[0]} GP, ${(sv[i] * 100).toFixed(1)}% saves, ${gx[i] >= 0 ? '+' : ''}${gx[i].toFixed(1)} goals saved above expected</title></rect>` : '').join('')}
-    ${W.map((x, i) => `<text x="${i * w + w / 2}" y="47" font-size="3.2" text-anchor="middle" fill="#5A6472">W${x}</text>`).join('')}</svg>
-    <div class="rk-leg"><span><i class="sg"></i>Save % above league</span><span><i class="g"></i>below</span><span class="muted">dashed line = league ${(L * 100).toFixed(1)}%</span></div>`; }
+    ${W.map((x, i) => `<text x="${i * w + w / 2}" y="47" font-size="3.2" text-anchor="middle" fill="#5A6472">W${x}</text>`).join('')}${rkHits(W, w, A.map((a, i) => sv[i] != null ? `<b>Week ${W[i]}</b> · ${a[0]} GP · <b>${(sv[i] * 100).toFixed(1)}%</b> saves (league ${(L * 100).toFixed(1)}%) · ${gx[i] >= 0 ? '+' : ''}${gx[i].toFixed(1)} goals saved above expected` : `<b>Week ${W[i]}</b> · no games`))}</svg>
+    ${rkWkDet(A.map((a, i) => sv[i] != null ? 1 : 0))}<div class="rk-leg"><span><i class="sg"></i>Save % above league</span><span><i class="g"></i>below</span><span class="muted">dashed line = league ${(L * 100).toFixed(1)}% · tap a bar for the week</span></div>`; }
 
 function rkGoalieBox(id){ const D = rkData(); if (!D) return ''; const gi = D.gki[id]; if (gi == null) return '';
   const key = 'rkg' + id; RKS[key] = RKS[key] || {k: 'g', id, v: 'map'}; return `<div class="pbox cs rk-box" id="${key}">${rkGoalieInner(key)}</div>`; }
