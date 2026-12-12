@@ -472,6 +472,10 @@ body.ncmode .wkpick2,body.ncmode #gzbtn,body.ncmode .subnav{display:none!importa
 .nc-ld2w{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .nc-ctlcard .nc-tctl{margin-top:0;padding-top:0;border-top:0}
 .nc-movers li{grid-template-columns:26px minmax(0,1.4fr) 64px minmax(40px,.8fr) 52px}.nc-mvg{font-size:12.5px;color:#4B5563;white-space:nowrap;text-align:right}.nc-mvg b{color:#0B1F3A}
+.cbpin{position:fixed;top:0;z-index:80;display:none;border-radius:0 0 14px 14px;overflow:hidden;box-shadow:0 8px 22px rgba(11,31,58,.28)}.cbpin.on{display:block}
+.cbpin-h{display:flex;align-items:center;gap:10px;padding:9px 12px 9px 16px;background:linear-gradient(90deg,var(--navy),#16325A);color:#fff;border-bottom:3px solid var(--red)}.cbpin-n{flex:1;min-width:0}.cbpin-n b{display:block;font:700 17px/1.15 Oswald,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbpin-n small{display:block;font-size:11.5px;color:#C9D4E3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbpin-g{flex:none;min-width:44px;text-align:center;font:700 18px/1 Oswald,Inter,sans-serif;color:#fff;padding:7px 8px;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}.cbpin-x{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.cbpin-t{display:none;background:#fff;padding:0 8px 8px;border-bottom:1px solid #E3E8EF}.cbpin.tabs .cbpin-t{display:block}.cbpin-t .nc-atabs{margin:0;border-bottom:0}
 .cb-tabcard{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:0 8px 4px;margin:0 0 12px;box-shadow:0 1px 3px rgba(11,31,58,.06)}.cb-tabcard .nc-atabs{margin:0;border-bottom:0}.cb-tabcard .nc-atabs button{padding:11px 2px 15px}.pbox.cb-hide{display:none!important}
 .nc-tabcard{padding:2px 10px 12px!important}body.lgframe .subnav{display:none!important}.lg-atabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.lg-atabs::-webkit-scrollbar{display:none}.lg-atabs a{flex:1 0 auto;position:relative;padding:10px 12px 14px;font:500 13px Oswald,Impact,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A97A8;text-decoration:none;text-align:center;white-space:nowrap}.lg-atabs a.on{color:var(--navy);font-weight:600}.lg-atabs a:hover{color:var(--navy)}.lg-hero.hasmd{display:flex;align-items:center;gap:14px}.lg-hero.hasmd .fg-hx{flex:1;min-width:0;position:relative;z-index:1}.lg-hero .md-badge.md-hero{position:relative;z-index:1}.lg-hero .md-badge.md-hero .md-c{width:72px;height:72px}@media (max-width:640px){.lg-hero .md-badge.md-hero .md-c{width:54px;height:54px}.lg-hero.hasmd{gap:10px}}.lg-ctlcard .ctrls{margin:0}.nc-tabcard .nc-atabs{margin:0;border-bottom:0}
 .nc-atabs{display:flex;margin:14px -4px 0;border-bottom:1px solid #E3E8EF;overflow-x:auto;scrollbar-width:none}.nc-atabs::-webkit-scrollbar{display:none}.nc-atabs button{flex:1 0 auto!important;padding-left:10px!important;padding-right:10px!important;white-space:nowrap}
@@ -7696,9 +7700,36 @@ function cbTabs(md, o){
   const show = () => { CB_LAST[key] = cur;
     bar.innerHTML = `<nav class="nc-atabs" role="tablist">${tabs.map(([t, l]) => `<button role="tab" aria-selected="${t === cur}" class="${t === cur ? 'on' : ''}" data-cbt="${t}"><span>${l}</span>${t === cur ? stick : ''}</button>`).join('')}</nav>`;
     boxes.forEach(b => b.classList.toggle('cb-hide', b.dataset.cbt !== cur)); };
-  bar.addEventListener('click', e => { const b = e.target.closest('[data-cbt]'); if (!b) return; e.stopPropagation(); if (b.dataset.cbt === cur) return; cur = b.dataset.cbt; show();
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-cbt]'); if (!b) return; e.stopPropagation(); if (b.dataset.cbt === cur) return; cur = b.dataset.cbt; show(); cbPinTabs();
     const ov = $('#ov'), r = bar.getBoundingClientRect(); if (ov && r.top < 0) ov.scrollTop += r.top - 8; });
-  show();
+  show(); cbPin(md, o);
+}
+/* Dec 12 2026 (user): on the back of a card, the header and the section tabs stay put while scrolling. The card itself sits in a
+   flipping (3D-transformed) box, where sticky positioning is unreliable, so a slim copy is pinned instead: once the jersey header has
+   scrolled away, a bar with the name, team · position and grade stays at the top of the screen; once the tabs reach it, the tabs
+   join it (tapping them switches the section as usual). Switch: CB_PIN. ---------- */
+const CB_PIN = true;
+function cbPin(md, o){
+  if (!CB_PIN) return; const ov = $('#ov'); if (!ov) return; let pin = $('#cbpin');
+  if (!pin) { pin = document.createElement('div'); pin.id = 'cbpin'; pin.className = 'cbpin'; ov.appendChild(pin);
+    pin.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.cbpin-x')) { closeModal(); return; }
+      const t = e.target.closest('[data-cbt]'); if (!t) return; const real = document.querySelector(`#md .fcb .cb-tabcard [data-cbt="${t.dataset.cbt}"]`); if (real) real.click();
+      const bar = document.querySelector('#md .fcb .cb-tabcard'); if (bar) { const r = bar.getBoundingClientRect(), h = pin.offsetHeight; if (r.bottom < h) ov.scrollTop += r.bottom - h - 6; } cbPinUpd(); });
+    ov.addEventListener('scroll', cbPinUpd, {passive: true}); addEventListener('resize', cbPinUpd);
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-fcflip], .fcbk')) setTimeout(cbPinUpd, 60); }, true); }
+  const js = md.querySelector('.fcb .mh .js'), g = +o.grade || 0;
+  pin.innerHTML = `<div class="cbpin-h"><div class="cbpin-n"><b>${esc(o.name || '')}</b><small>${esc(js ? js.textContent : '')}</small></div><span class="cbpin-g" style="background:${gcol(g)}" title="P.A.M grade">${Math.round(g)}</span><button class="cbpin-x" aria-label="Close">×</button></div><div class="cbpin-t"></div>`;
+  cbPinTabs(); cbPinUpd();
+}
+function cbPinTabs(){ const pin = $('#cbpin'), nav = document.querySelector('#md .fcb .cb-tabcard .nc-atabs'); if (pin && nav) pin.querySelector('.cbpin-t').innerHTML = nav.outerHTML.replace('role="tablist"', 'aria-hidden="true"'); }
+function cbPinUpd(){
+  const pin = $('#cbpin'), md = $('#md'), ov = $('#ov'); if (!pin || !md || !ov) return;
+  const fci = md.querySelector('.fci'), mh = md.querySelector('.fcb .mh'), bar = md.querySelector('.fcb .cb-tabcard');
+  if (!ov.classList.contains('open') || !fci || !fci.classList.contains('flip') || !mh || !bar) { pin.classList.remove('on', 'tabs'); return; }
+  const r = md.getBoundingClientRect(); pin.style.left = Math.max(0, r.left) + 'px'; pin.style.width = Math.min(r.width, innerWidth) + 'px';
+  const hH = pin.querySelector('.cbpin-h').offsetHeight || 58;
+  pin.classList.toggle('on', mh.getBoundingClientRect().bottom < hH);
+  pin.classList.toggle('tabs', pin.classList.contains('on') && bar.getBoundingClientRect().top < hH + 2);
 }
 function fcShine(c){   // back on the front: restart the foil sweep from the start
   const g = c.querySelector('.foil-g'); if (!g) return; clearTimeout(foilAt.t); g.classList.remove('auto'); void g.offsetWidth; g.classList.add('auto'); const s = $('#md .fcs'); if (s) s.style.transform = ''; }
@@ -8150,7 +8181,7 @@ function openPlayer(id){
   $('#mteam').onclick = () => { if (FG_ON) { FG.team = p.team; closeModal(); go('fg-teams'); window.scrollTo(0, 0); return; }
     Object.assign(state.rk,{team:p.team,pos:'ALL',q:'',band:'ALL',page:0,sort:'rank',dir:1}); closeModal(); go('rankings'); window.scrollTo(0, 0); };
 }
-function closeModal(){ $('#ov').classList.remove('open');
+function closeModal(){ $('#ov').classList.remove('open'); { const pn = $('#cbpin'); if (pn) pn.classList.remove('on', 'tabs'); }
   if (CARD_MODE0 !== null) { const m0 = CARD_MODE0; CARD_MODE0 = null; if ((state.gradeMode === 'exp' ? 'exp' : 'season') !== m0) { state.gradeMode = m0; applyGradeMode(); render(); } } }
 $('#ov').onclick = e => { if (e.target.id==='ov') closeModal(); };
 document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
