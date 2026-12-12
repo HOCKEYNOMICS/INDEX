@@ -310,6 +310,12 @@ tr.v2z td{opacity:.55}.v2n2{margin:0;padding-left:18px;font-size:13px;max-width:
 .cs-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
 .cs-ic{display:none}.cs-t{font-family:Oswald;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--cardc,var(--navy));font-weight:500;position:relative;padding-bottom:4px}.cs-t:after{content:'';position:absolute;left:0;bottom:0;width:22px;height:2px;border-radius:1px;background:var(--cardc,var(--navy))}
 .cs-sub{margin-left:auto;font-size:11px;color:var(--c-mute)}
+.csp-r{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #E6EBF1;font-size:13.5px}.csp-n{width:150px;color:#3F4B5C;font-weight:700;flex:none;line-height:1.2}.csp-n small{display:block;font-size:11.5px;font-weight:500;color:var(--mute);margin-top:1px}.csp-v{width:60px;text-align:right;font-weight:800;font-size:15px;color:var(--navy);flex:none;font-variant-numeric:tabular-nums}.csp-b{flex:1;min-width:36px;height:7px;border-radius:99px;background:#E3E8EF;overflow:hidden}.csp-b i{display:block;height:100%;border-radius:99px}.csp-p{width:38px;text-align:right;font-size:11.5px;color:var(--mute);flex:none;font-variant-numeric:tabular-nums}
+.csp-g{font:600 11px Oswald,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:12px 0 2px}.csp-g:first-child{margin-top:2px}
+.csp-all{margin-top:8px;border-top:1px solid #E6EBF1;padding-top:4px}.csp-all summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--blue);padding:6px 0;list-style:none}.csp-all summary::before{content:'▾ '}.csp-all[open] summary::before{content:'▴ '}.csp-all summary::-webkit-details-marker{display:none}
+.csp-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;font-size:12.5px}.csp-kv div{display:flex;justify-content:space-between;border-top:1px solid #EEF1F5;padding:5px 0}.csp-kv span{color:var(--mute)}.csp-kv b{color:var(--navy)}
+.csp-key{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--mute);margin-top:8px}.csp-key i{display:inline-block;width:12px;height:6px;border-radius:99px;margin-right:4px;vertical-align:1px}
+@media (max-width:420px){.csp-n{width:118px}.csp-v{width:54px}}
 .cs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cs-grid.cs-g3{grid-template-columns:repeat(3,1fr)}
 .cs-tile{min-width:0;background:var(--c-soft);border-radius:10px;padding:8px 9px 9px;position:relative}.cs-m{position:relative;height:4px;border-radius:2px;background:#E3E7EC;margin-top:6px}.cs-m i{position:absolute;left:0;top:0;bottom:0;border-radius:2px}.cs-m s{position:absolute;top:-3px;width:2px;height:10px;margin-left:-1px;background:#1F2933;opacity:.55;border-radius:1px}.cs-rk{font-weight:700;color:var(--c-ink)}.cs-tile .rkt{font-size:9.5px;padding:0 4px;vertical-align:1px}
 .cs-l{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7540,11 +7546,11 @@ function rptBook(md, kind, ac){
    through fcWrap: private league skaters and goalies, Fantasy Hockey, Stat Center (this season and past seasons). ---------- */
 const CB_ON = true;   // set false to go back to the long single-page back
 const CB_TABS = [['ov', 'Overview'], ['play', 'Play'], ['res', 'Results'], ['car', 'Career']];
-const CB_MAP = [['ov', /grade breakdown|real-hockey grade|^season line|^availability|^discipline|^record|^rest of the game/i],
+const CB_MAP = [['ov', /grade breakdown|real-hockey grade|^season line|^season stats|^league categories|^your categories|^availability|^discipline|^record|^rest of the game/i],
   ['play', /^role|where it comes from|on-ice impact|deployment|special teams|shot stopping|under the hood|^on the ice|^shots against/i],
   ['res', /luck check|last 10|grade trend|^trend|^expected grade/i], ['car', /career trend|similar profile|comparables/i]];
 const CB_LAST = {};
-const CB_ORD = [/grade breakdown|real-hockey grade/i, /^season line/i, /^record/i, /^rest of the game/i, /^availability/i, /^discipline/i, /^role/i, /where it comes from/i, /on-ice impact/i, /deployment/i, /special teams/i, /shot stopping/i, /under the hood/i, /^on the ice/i, /^shots against/i, /luck check/i, /^expected grade/i, /last 10/i, /grade trend/i, /^trend/i, /career trend/i, /similar profile/i, /comparables/i];
+const CB_ORD = [/grade breakdown|real-hockey grade/i, /^season line|^season stats|^league categories|^your categories/i, /^record/i, /^rest of the game/i, /^availability/i, /^discipline/i, /^role/i, /where it comes from/i, /on-ice impact/i, /deployment/i, /special teams/i, /shot stopping/i, /under the hood/i, /^on the ice/i, /^shots against/i, /luck check/i, /^expected grade/i, /last 10/i, /grade trend/i, /^trend/i, /career trend/i, /similar profile/i, /comparables/i];
 const cbK = (...r) => r.join('');
 function cbKey(t, k, nc){   // t = section title, k = 's' | 'g', nc = Stat Center card
   const G = k === 'g';
@@ -7567,6 +7573,18 @@ function cbKey(t, k, nc){   // t = section title, k = 's' | 'g', nc = Stat Cente
       kyR('The parts', [kyP('Offense', 'Goals, assists, shots and chances he creates.'), kyP('Play driving', 'How much his team out-chances the other team with him on the ice, compared with his teammates.'),
         kyP('Defense', 'Chances against with him on the ice, compared with his teammates.'), kyP('Power play · Penalty kill', 'His results on special teams.'), kyP('Discipline', 'Penalties drawn against penalties taken.'), kyP('Usage', 'How much his coach plays him.')]),
       kyR('Current and expected', [kyP('Current grade', 'This season only.'), kyP('Expected grade', 'This season blended with the last three, weighted by ice time and recency: the better guide to what comes next.'), kyP('', 'Tap 🧮 for his full math.', 'parts combined with tested weights → 50 + 10 × z')]));
+  if (CSP_ON && /^season stats|^league categories|^your categories|shot stopping/i.test(t)) {   // Dec 12 2026: the one-sheet stat cards (see CSP_ON)
+    const who = G ? 'NHL goalies (3+ games)' : 'NHL players at his position (forwards or defensemen, 5+ games)';
+    const rd = kyR('How to read a line', [kyP('Value', 'His season total (or rate) in that stat.'),
+      kyP('Grey note', nc ? 'Per game, or how the number is made up (primary assists, shots, faceoffs taken…).' : /^league/i.test(t) ? 'Next week\'s projection in the league: his P.A.M per-game rates × his NHL team\'s games that week × his chance of playing (goalies: his expected starts). Rates such as GAA and percentages show the season note instead.' : 'Per game, or how the number is made up.', /^league/i.test(t) ? 'per-game rate × games next week × chance of playing' : ''),
+      kyP('Bar and percentile', `Where he ranks among ${who} this season. The percentile is the share of them he is ahead of: 90th = better than 90%.`, 'players below him (ties count half) ÷ players compared × 100'),
+      kyP('Colours', 'Green = top third (67th and up) · amber = middle third · red = bottom third.'),
+      kyP('Lower is better', 'For goals-against average, goals against, losses, giveaways and rebounds the scale is flipped, so a long green bar is always good.')]);
+    const wh = /^your categories/i.test(t) ? kyR('What it shows', [kyP('', 'The categories you picked for your league, in your order: what this player brings to your team.')])
+      : /^league categories/i.test(t) ? kyR('What it shows', [kyP('', 'This league\'s categories, with next week\'s projection beside each, so you can see what he adds to a matchup (and to chase / protect).')])
+      : /shot stopping/i.test(t) ? kyR('What it shows', [kyP('', 'The numbers behind his real-hockey grade: what he stops compared with the chances he faces.'), kyP('Save % · Goals against', 'Saves ÷ shots, and goals allowed against expected (compared per game).'), kyP('GSAx', 'Goals saved above expected: positive = better than an average goalie on the same shots.', 'expected goals against − goals allowed'), kyP('HD save %', 'Save % on high-danger shots (20%+ chance of going in); goalies who faced 10+.'), kyP('Rebounds', 'Rebounds given up against expected, per shot. Fewer is better.'), kyP('Minutes', 'Minutes played and his share of his team\'s games.')])
+      : kyR('What it shows', [kyP('', 'His season in three groups: Scoring, Shooting and usage, Rest of the game.'), kyP('ixG', 'Individual expected goals: the chance each of his shots had of going in, added up. High-danger = 20%+ chance.'), kyP('Game score', 'One number for each game\'s goals, assists, shots, blocks, penalties and faceoffs, added over the season.'), kyP('Faceoffs', 'Win %, compared only with players who took 50+ faceoffs.')]);
+    return cbK(wh, rd, kyR('All stats', [kyP('', 'Tap All stats under the lines for every other number, without bars.')])); }
   if (/^season line/i.test(t)) return nc
     ? cbK(kyR('What it shows', [kyP('', 'His season totals, all situations.')]),
       kyR('The tiles', [kyP('G · A · PTS', 'Goals, assists (primary = the last pass before the goal) and points, with per-game rates.'), kyP('PP pts', 'Points on the power play.'),
@@ -7824,7 +7842,7 @@ function compList(p, n){
 function compHTML(p){
   if (!p.score || p.GP < 1) return '';
   const {top, fa} = compList(p, 3), C = GRADE_CATS, sim = d => Math.max(0, Math.round(100 - d * 2));
-  const row = (x, tag) => { const q = x.q, own = fantasyTeamOf(q), diff = C.map(c => [c, (q.score[c] || 0) - (p.score[c] || 0)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  const row = (x, tag) => { const q = x.q, own = fantasyTeamOf(q), diff = C.map(c => [c, (q.score[c] || 0) - (p.score[c] || 0)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0] || ['G', 0];   // Dec 12 2026: no categories selected yet → no gap line
     return `<div class="cmpl" data-plc="${q.id}" role="button" tabindex="0" title="Open ${esc(q.name)}'s card">
       <div class="cmpl-s" style="--s:${sim(x.d)}"><b>${sim(x.d)}%</b><small>match</small></div>
       <div class="cmpl-m"><div><b>${esc(q.name)}</b> <span class="muted">${esc(q.team)} · ${q.elig.join('/')} · ${q.GP} GP</span>${tag ? ` <span class="pill st-g" style="font-size:10.5px">${tag}</span>` : ''}</div>
@@ -7863,7 +7881,54 @@ const cs = {
 };
 const csG = () => new Set(GRADE_CATS);
 const csHas = (G, c) => c === 'PPP' ? (G.has('PPP') || G.has('PPG') || G.has('PPA')) : c === 'SH' ? (G.has('SH') || G.has('SHG') || G.has('SHA') || G.has('SHP')) : G.has(c);
+/* ---------- Dec 12 2026 (user): one stat sheet per player card instead of a box of tiles plus a "Rest of the game" list.
+   Each row: stat, value, a small grey note (per game, or next week's projection in the private league), and a bar with his
+   percentile among NHL skaters (goalies) this season; green top third, amber middle, red bottom third (lower-is-better stats
+   flipped). Stat Center: the standard set in three groups; Fantasy Hockey: the chosen categories; private league: the league's
+   categories with next week's projection. "All stats" opens the rest; the ⓘ explains it all. Old tiles kept (CSP_ON = false). ---------- */
+const CSP_ON = true;
+const cspCol = p => p >= 67 ? '#3E8E2A' : p >= 34 ? '#D9901A' : '#C8102E';
+function cspPct(v, arr, low){ const a = arr.filter(x => x != null && isFinite(x)); if (v == null || !isFinite(v) || a.length < 5) return null;
+  let b = 0, e = 0; a.forEach(x => { if (x === v) e++; else if (low ? x > v : x < v) b++; }); return Math.max(0, Math.min(100, Math.round((b + e / 2) / a.length * 100))); }
+const CSP_LBL = {G: 'Goals', A: 'Assists', PTS: 'Points', PM: 'Plus / minus', PPP: 'PP points', PPG: 'PP goals', PPA: 'PP assists', SOG: 'Shots', HIT: 'Hits', BLK: 'Blocks', PIM: 'PIM', GWG: 'GW goals', SH: 'SH points', SHG: 'SH goals', SHA: 'SH assists', FOW: 'Faceoffs won', FOL: 'Faceoffs lost', FOPCT: 'Faceoff %', SHPCT: 'Shooting %', ATOI: 'Time on ice', TOI: 'Total TOI', TK: 'Takeaways', HAT: 'Hat tricks',
+  W: 'Wins', L: 'Losses', OTL: 'OT losses', GAA: 'GAA', SV: 'Saves', SO: 'Shutouts', GA: 'Goals against', SA: 'Shots against', SVP: 'Save %', MIN: 'Minutes', GS: 'Starts'};
+const cspOrd = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
+const cspRows = rows => rows.filter(Boolean).map(([l, v, sb, p, tip]) => `<div class="csp-r"${tip ? ` title="${esc(tip)}"` : ''}><span class="csp-n">${l}${sb ? `<small>${sb}</small>` : ''}</span><span class="csp-v">${v}</span><span class="csp-b">${p == null ? '' : `<i style="width:${Math.max(3, p)}%;background:${cspCol(p)}"></i>`}</span><span class="csp-p">${p == null ? '' : cspOrd(p)}</span></div>`).join('');
+const cspGrp = t => `<div class="csp-g">${t}</div>`;
+const cspAll = kv => { kv = kv.filter(x => x && x[1] != null && x[1] !== ''); return kv.length ? `<details class="csp-all"><summary>All stats</summary><div class="csp-kv">${kv.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></details>` : ''; };
+const cspKey = () => `<div class="csp-key"><span><i style="background:#3E8E2A"></i>top third</span><span><i style="background:#D9901A"></i>middle</span><span><i style="background:#C8102E"></i>bottom third</span></div>`;
+const CSP_NOTE = (who, sub) => `<b>How to read this.</b> Each line is one stat: his season total, a small grey note (${sub}), and a bar showing where he ranks among ${who} this season. The bar's length is his percentile: 90th means he is ahead of 90% of them. Colours: <b style="color:#3E8E2A">green</b> = top third, <b style="color:#D9901A">amber</b> = middle third, <b style="color:#C8102E">red</b> = bottom third. For stats where lower is better (goals-against average, goals against, giveaways, rebounds) the scale is flipped, so a long green bar is always good. Players with very few games are left out of the comparison. Tap <b>All stats</b> for everything else, without bars. Hover or long-press a line for its full name.`;
+let CSP_WK = null;   // next week's per-game context for the private league card (one per week)
+function cspWeek(m, kind){   // his projected total next week for each category: P.A.M per-game rates x his team's games x his chance of playing
+  try { if (FG_ON || HN_PUB || !W) return null; const wk = +W.week + 1;
+    if (!CSP_WK || CSP_WK.w !== wk) { const r = prosWeekRange(wk, wk); CSP_WK = {w: wk, C: r ? prosCtx(r[0], r[1]) : null}; }
+    const C = CSP_WK.C; if (!C) return null; const e = prosEntry(C, m, kind, '', '', '');
+    const g = C.days.filter(d => C.games[d].has(e.nt) && Math.round((new Date(d + 'T12:00:00') - C.d0) / 864e5) >= e.outDays).length * e.avail;
+    return {g, r: e.rate}; } catch (x) { return null; } }
+function cspSk(p){
+  const C = GRADE_CATS.filter(c => STAT_LBL[c]), gp = Math.max(1, p.GP), pool = (players || []).filter(x => x.GP >= 5 && (x.pos0 === 'D') === (p.pos0 === 'D'));
+  const wk = cspWeek(p, 's'), wv = c => { if (!wk) return null; const v = wk.r[c]; return v == null ? null : v * wk.g; };
+  const sub = c => { if (wk) { const v = wv(c); if (v != null && !['FOPCT', 'SHPCT', 'ATOI', 'TOI'].includes(c)) return `next wk ${c === 'PM' ? sgn(+v.toFixed(1)) : v.toFixed(1)}`; }
+    return c === 'PPP' ? `${p.PPG}G ${p.PPA}A` : c === 'SH' ? `${p.SHG}G ${p.SHA}A` : c === 'FOPCT' ? `of ${(p.FOW || 0) + (p.FOL || 0)}` : c === 'SHPCT' ? `${p.G} on ${p.SOG}` : c === 'ATOI' ? '' : c === 'PM' ? '' : c === 'TOI' ? mmss((p.TOI || 0) / gp) + '/gp' : ((statVal(p, c) || 0) / gp).toFixed(2) + '/gp'; };
+  const minFo = c => c === 'FOPCT' ? pool.filter(x => (x.FOW || 0) + (x.FOL || 0) >= 50) : pool;
+  const rows = C.map(c => [CSP_LBL[c] || STAT_LBL[c], String(statDisp(p, c)).replace(/<\/?b>/g, ''), sub(c),
+    cspPct(statVal(p, c), minFo(c).map(x => statVal(x, c))), CATN[c] || c]);
+  const rest = ['GP', 'G', 'A', 'PTS', 'PM', 'PPP', 'SOG', 'HIT', 'BLK', 'PIM', 'GWG', 'SH', 'FOW', 'FOL', 'FOPCT', 'SHPCT', 'ATOI', 'TK'].filter(c => !C.includes(c) && (c === 'GP' || STAT_LBL[c]))
+    .map(c => c === 'GP' ? ['Games', p.GP] : [CSP_LBL[c] || STAT_LBL[c], String(statDisp(p, c)).replace(/<\/?b>/g, '')]);
+  const ttl = FG_ON ? 'Your categories' : 'League categories', who = `NHL ${p.pos0 === 'D' ? 'defensemen' : 'forwards'}`;
+  return cs.box('📋', ttl, `${p.GP} GP · vs ${p.pos0 === 'D' ? 'D-men' : 'forwards'}`, cspRows(rows) + cspAll(rest) + cspKey(), CSP_NOTE(who, wk ? 'next week’s projection in the league: his P.A.M per-game rates × his team’s games that week × his chance of playing' : 'per game, or how it is made up'));
+}
+function cspGl(g){
+  const C = GK_STATS().filter(c => c !== 'GP'), st = Math.max(1, g.GS || g.GP), pool = (goalies || []).filter(x => x.GP >= 3), LOW = new Set(['GAA', 'GA', 'L', 'OTL']);
+  const wk = cspWeek(g, 'g'), wv = c => { if (!wk) return null; const k = {W: 'W', SV: 'SV', SO: 'SO', GAA: 'gaa', GA: 'GA', SA: 'SA', L: 'L', OTL: 'OTL', MIN: 'MIN', GS: 'GS'}[c]; const v = k && wk.r[k]; return v == null ? null : c === 'GAA' ? v : v * wk.g; };
+  const sub = c => { if (wk && !['GAA', 'SVP', 'MIN'].includes(c)) { const v = wv(c); if (v != null) return `next wk ${v.toFixed(1)}`; }
+    return c === 'W' ? `${g.W}-${g.L}-${g.OTL}` : c === 'SV' ? (g.SV / st).toFixed(1) + '/start' : c === 'GS' ? `${Math.round(g.share * 100)}% of games` : c === 'MIN' ? Math.round((g.MIN || 0) / st) + '/start' : c === 'SA' ? ((g.SA || 0) / st).toFixed(1) + '/start' : c === 'GA' ? ((g.GA || 0) / st).toFixed(2) + '/start' : ''; };
+  const rows = C.map(c => [CSP_LBL[c] || GCATN[c] || c, String(gStatDisp(g, c)).replace(/<\/?b>/g, ''), sub(c), cspPct(g[c], pool.map(x => x[c]), LOW.has(c)), GCATN[c] || c]);
+  const rest = ['GP', 'GS', 'W', 'L', 'OTL', 'SV', 'SA', 'GA', 'GAA', 'SVP', 'SO', 'MIN'].filter(c => !C.includes(c) && g[c] != null).map(c => [c === 'GP' ? 'Games' : CSP_LBL[c] || GCATN[c] || c, String(gStatDisp(g, c)).replace(/<\/?b>/g, '')]);
+  return cs.box('📋', FG_ON ? 'Your categories' : 'League categories', `${g.GP} GP · vs goalies`, cspRows(rows) + cspAll(rest) + cspKey(), CSP_NOTE('NHL goalies (3+ games)', wk ? 'next week’s projection in the league: his per-start rates × his expected starts that week' : 'record, or per start'));
+}
 function seasonLineSk(p){   // the categories selected on the Key page, per game underneath
+  if (CSP_ON) return cspSk(p);
   const gp = Math.max(1, p.GP), C = GRADE_CATS.filter(c => STAT_LBL[c]);
   const sub = c => c === 'PPP' ? `${p.PPG}G ${p.PPA}A` : c === 'SH' ? `${p.SHG}G ${p.SHA}A` : c === 'FOPCT' ? `${p.FOW || 0} of ${(p.FOW || 0) + (p.FOL || 0)}` : c === 'SHPCT' ? `${p.G} on ${p.SOG}` : c === 'ATOI' ? `${Math.round(p.TOI || 0)} min total` : c === 'PM' ? '' : c === 'TOI' ? mmss((p.TOI || 0) / gp) + ' / gp' : ((statVal(p, c) || 0) / gp).toFixed(2) + ' / gp';
   const sc = p.sscore || p.score || {};
@@ -7871,6 +7936,7 @@ function seasonLineSk(p){   // the categories selected on the Key page, per game
   return cs.box('📋', 'Season line', `${p.GP} games`, `<div class="cs-grid">${tiles.join('')}</div>`, 'Season totals, per game underneath. The bar is his season score in that category (0–100, colour from red to green); the tick marks the league average (50).');
 }
 function seasonLineGl(g){
+  if (CSP_ON) return cspGl(g);
   const C = GK_STATS().filter(c => c !== 'GP'), st = Math.max(1, g.GS || g.GP);
   const sub = c => c === 'W' ? `${g.W}-${g.L}-${g.OTL}` : c === 'SV' ? (g.SV / st).toFixed(1) + ' / start' : c === 'GS' ? `${Math.round(g.share * 100)}% of team games` : c === 'MIN' ? Math.round((g.MIN || 0) / st) + ' / start' : c === 'SA' ? ((g.SA || 0) / st).toFixed(1) + ' / start' : c === 'GA' ? ((g.GA || 0) / st).toFixed(2) + ' / start' : '';
   const sc = g.sscore || g.score || {};
@@ -10586,14 +10652,24 @@ function ncCard(id, Dx){   // Dx: a past season's data (Teams page, tools/nc_sea
   const luck = cs.box('🔍', 'Luck check', 'actual vs expected', [cs.row('Goals', cs.tag(fin, -Math.max(2, .25 * L.ixG), Math.max(2, .25 * L.ixG), ['Finishing hot', 'Finishing cold', 'In line']), cs.vs(L.G, +L.ixG.toFixed(1), fin, 1), `${L.SOG} shots, ${L.HD} from high danger`),
     cs.row('On-ice PDO', cs.tag(pdo - 100, -1.5, 1.5, ['Lucky', 'Unlucky', 'Normal']), `<div class="cs-vs"><span class="cs-va"><b>${pdo.toFixed(1)}</b> on-ice Sh% + Sv%</span><span class="cs-d ${pdo > 101.5 ? 'hot' : pdo < 98.5 ? 'cold' : 'eq'}">${ncSg(pdo - 100, 1)}</span></div>`, 'Around 100 over time; far from 100 tends to come back')].join(''));
   const exb = cs.box('🔮', 'Expected grade', `${Math.round(o.pw * 100)}% past seasons`, `<div class="cs-grid cs-g3">${Object.entries(D.comp).map(([k, l]) => cs.tile(l, String(Math.round(o.ecs[k])), `now ${Math.round(o.cs[k])}`, false, '', o.ecs[k], 50)).join('')}</div>`, 'The expected grade blends this season with 2025-26, 2024-25 and 2023-24, weighted by ice time and recency. It is the better guide to what comes next: hot and cold streaks fade into the longer record.');
-  const puckb = cs.box('🧩', 'Rest of the game', '', cs.kv([['Hits', `<b>${L.HIT}</b>`], ['Blocks', `<b>${L.BLK}</b>`], ['Takeaways / giveaways', `<b>${L.TK}</b> / ${L.GV}`], ['Faceoffs', L.FOW + L.FOL ? `<b>${(L.FOW / (L.FOW + L.FOL) * 100).toFixed(1)}%</b> of ${L.FOW + L.FOL}` : '—'], ['PIM', `<b>${L.PIM}</b>`]]));
+  const puckb = CSP_ON ? '' : cs.box('🧩', 'Rest of the game', '', cs.kv([['Hits', `<b>${L.HIT}</b>`], ['Blocks', `<b>${L.BLK}</b>`], ['Takeaways / giveaways', `<b>${L.TK}</b> / ${L.GV}`], ['Faceoffs', L.FOW + L.FOL ? `<b>${(L.FOW / (L.FOW + L.FOL) * 100).toFixed(1)}%</b> of ${L.FOW + L.FOL}` : '—'], ['PIM', `<b>${L.PIM}</b>`]]));
+  const line2 = CSP_ON ? (() => {   // Dec 12 2026: one stat sheet (see CSP_ON)
+    const pool = D.sk.filter(x => x.p === o.p && x.gp >= 5 && x.line), P = (f, low, pl) => cspPct(f(o), (pl || pool).map(f), low), fo = x => x.line.FOW + x.line.FOL >= 50 ? x.line.FOW / (x.line.FOW + x.line.FOL) * 100 : null;
+    const who = `NHL ${o.p === 'D' ? 'defensemen' : 'forwards'}`, fop = fo(o);
+    return cs.box('📋', 'Season stats', `${o.gp} GP · vs ${o.p === 'D' ? 'D-men' : 'forwards'}`,
+      cspGrp('Scoring') + cspRows([['Goals', L.G, (L.G / gp).toFixed(2) + '/gp', P(x => x.line.G)], ['Assists', L.A, `${L.A1} primary`, P(x => x.line.A)], ['Points', L.P, (L.P / gp).toFixed(2) + '/gp', P(x => x.line.P)], ['PP points', L.ppP, '', P(x => x.line.ppP)]]) +
+      cspGrp('Shooting and usage') + cspRows([['Shots', L.SOG, L.SOG ? (L.G / L.SOG * 100).toFixed(1) + '%' : '', P(x => x.line.SOG)], ['ixG', L.ixG.toFixed(1), `${L.HD} high-danger`, P(x => x.line.ixG), 'Individual expected goals: the chance each of his shots had of going in, added up'], ['TOI', mmss(o.toi), 'a game', P(x => x.toi)], ['Game score', L.GS.toFixed(1), 'season', P(x => x.line.GS), 'Game score: one number for a game\'s goals, assists, shots, blocks, penalties, faceoffs and on-ice goals, added over the season']]) +
+      cspGrp('Rest of the game') + cspRows([['Hits', L.HIT, (L.HIT / gp).toFixed(1) + '/gp', P(x => x.line.HIT)], ['Blocks', L.BLK, (L.BLK / gp).toFixed(1) + '/gp', P(x => x.line.BLK)], ['Faceoffs', fop != null ? fop.toFixed(1) + '%' : (L.FOW + L.FOL ? (L.FOW / (L.FOW + L.FOL) * 100).toFixed(1) + '%' : '—'), L.FOW + L.FOL ? `of ${L.FOW + L.FOL}` : '', fop != null ? P(fo, false, pool.filter(x => fo(x) != null)) : null, 'Faceoff win %; compared only with players who took 50+ faceoffs'], ['Takeaways', L.TK, '', P(x => x.line.TK)], ['Giveaways', L.GV, '', P(x => x.line.GV, true), 'Giveaways: lower is better, so the bar is flipped']]) +
+      cspAll([['Primary assists', L.A1], ['Secondary assists', L.A - L.A1], ['High-danger chances', L.HD], ['Shooting %', L.SOG ? (L.G / L.SOG * 100).toFixed(1) + '%' : '–'], ['PIM', L.PIM], ['Faceoffs won / lost', `${L.FOW} / ${L.FOL}`], ['Points per game', (L.P / gp).toFixed(2)], ['Penalties drawn / taken', `${L.PD} / ${L.PEN}`]]) + cspKey(),
+      CSP_NOTE(who + ' with 5+ games', 'per game, or how it is made up'));
+  })() : '';
   const ozp = D.sk.filter(x => x.p === o.p && x.tE >= 100 && x.v.oz != null), ozm = ozp.length ? ozp.reduce((a, x) => a + x.v.oz, 0) / ozp.length : 50;
   const ctx = cs.box('🧭', 'Deployment context', 'not in the grade', `${o.v.oz != null ? cs.row('Offensive-zone starts', cs.tag(o.v.oz - ozm, -8, 8, ['Sheltered', 'Hard minutes', 'Balanced']), cs.vs(+o.v.oz.toFixed(1), +ozm.toFixed(1), o.v.oz - ozm, 1, v => v + '%', `${o.p === 'D' ? 'D' : 'F'} avg`), `Share of his 5-on-5 shifts started in the offensive zone (${o.ozs} zone starts). Low = more defensive-zone duty.`) : ''}
     ${o.mates && o.mates.length ? `<div class="cs-row"><b>Most common linemates</b> <span class="muted" style="font-size:12px">5-on-5, ${o.p === 'D' ? 'defence partners' : 'forward linemates'}</span><div style="margin-top:4px">${o.mates.map(([n, m]) => `<span class="pill" style="margin:2px 4px 2px 0">${esc(n)} · ${m} min</span>`).join('')}</div></div>` : ''}`,
     'Context, not part of the grade: adjusting for zone starts or linemates was tested and made the numbers less reliable (coaches give offensive starts and the best linemates to their best players).');
   const crA = careerSkBody(o.id, false), crB = compSkBody(o.id, o.p === 'D', false);
   const car = (crA ? cs.box('📈', 'Career trend', `${(crSk(o.id) || {r: []}).r.length} seasons`, crA) : '') + (crB ? cs.box('👥', 'Past players with a similar profile', 'what happened next', crB) : '');
-  ncCardShell(o.n, o.t, ex ? o.eg : o.g, sub, d ? rkTags(d) : '', info, bd + line + imp + ctx + (PS ? '' : rkSkaterBox(o.id, o.p)) + stb + luck + (PS ? '' : exb) + car + puckb,
+  ncCardShell(o.n, o.t, ex ? o.eg : o.g, sub, d ? rkTags(d) : '', info, bd + (CSP_ON ? line2 : line) + imp + ctx + (PS ? '' : rkSkaterBox(o.id, o.p)) + stb + luck + (PS ? '' : exb) + car + puckb,
     {kind: 's', rank: ncR(o), pool: D.sk.map(x => ({grade: ncG(x)})), posName: p ? (p.elig.length === 1 ? CC_POS[p.elig[0]] : p.elig.join('/')) : (o.p === 'D' ? 'DEFENSEMAN' : 'FORWARD'), exp: ex});
 }
 function ncGCard(id, Dx){
@@ -10606,7 +10682,15 @@ function ncGCard(id, Dx){
     <div class="gm-tot"><div class="gm-sum"><span>Weighted</span><b>${Object.keys(D.gi).map(k => `${Math.round(D.gi[k][2] * 100)}% × ${gmZ(Z[k])}`).join(' + ')} = <u>${gmZ(raw)}</u></b></div><div><span>Standardized: (${gmZ(raw)} − ${gmN(gs[0], 2)}) ÷ ${gmN(gs[1], 2)}</span><b>${gmZ((raw - gs[0]) / gs[1])}</b></div><div class="gm-g"><span>P.A.M goalie grade${ex ? ' (expected)' : ''}</span><b style="color:${gcol(ncG(o))}">${ncG(o).toFixed(1)}</b></div></div></div>`;
   const bd = pbox(`P.A.M real-hockey grade${ex ? ' <span class="muted">(expected)</span>' : ''}${mathBtn(mi)}`, ciTip(mi, math) + Object.entries(D.gi).map(([k, x]) => `<div class="cb"><span style="text-align:left">${x[0]}</span><i><b style="width:${sc(Z[k])}%;background:${gHue(sc(Z[k]))}"></b></i><span>${Math.round(sc(Z[k]))}</span></div>`).join(''));
   const trad = L.W != null ? cs.box('🏒', 'Record', `${L.GS ?? o.gp} starts · not in the grade`, `<div class="cs-grid cs-g3">${[['Record', `${L.W}-${L.L}-${L.OTL}`, L.GS ? `${Math.round(L.W / Math.max(1, L.GS) * 100)}% wins` : ''], ['GAA', L.GAA.toFixed(2), 'per game'], ['Saves', L.SV, `${(L.SV / Math.max(1, L.MIN / 60)).toFixed(1)} / 60`], ['Shutouts', L.SO, ''], ['Starts', L.GS ?? '–', `${o.gp} played`]].map(([a, b, s]) => cs.tile(a, String(b), s, false)).join('')}</div>`, 'Wins, losses, GAA and saves are listed for reference but left out of the grade: they depend heavily on the team in front of the goalie (goal support, shot volume, shot quality). The grade uses what he stops compared with the chances he faces.') : '';
-  const line = cs.box('📋', 'Shot stopping', `${o.gp} games · in the grade`, `<div class="cs-grid">${[['Save %', L['SV%'].toFixed(3), `${L.SA} shots`], ['GA', L.GA, `${L.xGA} expected`], ['GSAx', ncSg(L.xGA - L.GA, 1), 'goals saved above exp.'], ['HD saves', L.HDS ? ((1 - L.HDG / L.HDS) * 100).toFixed(1) + '%' : '–', `${L.HDG} on ${L.HDS}`], ['Rebounds', L.REB, `${L.xREB} expected`], ['Minutes', L.MIN, `${Math.round(o.v.share * 100)}% of team`]].map(([a, b, s]) => cs.tile(a, String(b), s, false)).join('')}</div>`);
+  const line0 = cs.box('📋', 'Shot stopping', `${o.gp} games · in the grade`, `<div class="cs-grid">${[['Save %', L['SV%'].toFixed(3), `${L.SA} shots`], ['GA', L.GA, `${L.xGA} expected`], ['GSAx', ncSg(L.xGA - L.GA, 1), 'goals saved above exp.'], ['HD saves', L.HDS ? ((1 - L.HDG / L.HDS) * 100).toFixed(1) + '%' : '–', `${L.HDG} on ${L.HDS}`], ['Rebounds', L.REB, `${L.xREB} expected`], ['Minutes', L.MIN, `${Math.round(o.v.share * 100)}% of team`]].map(([a, b, s]) => cs.tile(a, String(b), s, false)).join('')}</div>`);
+  const line = !CSP_ON ? line0 : (() => {   // Dec 12 2026: one stat sheet (see CSP_ON)
+    const pool = D.gl.filter(x => x.gp >= 3 && x.line), P = (f, low, pl) => cspPct(f(o), (pl || pool).map(f), low), hd = x => x.line.HDS >= 10 ? (1 - x.line.HDG / x.line.HDS) * 100 : null, hdp = hd(o);
+    return cs.box('📋', 'Shot stopping', `${o.gp} GP · vs goalies`, cspRows([['Save %', L['SV%'].toFixed(3), `${L.SA} shots`, P(x => x.line['SV%'])], ['Goals against', L.GA, `${L.xGA} expected`, P(x => x.line.GA / Math.max(1, x.gp), true), 'Goals against; compared per game, lower is better'],
+      ['GSAx', ncSg(L.xGA - L.GA, 1), 'vs expected', P(x => x.line.xGA - x.line.GA), 'Goals saved above expected: expected goals against minus goals allowed'], ['HD save %', hdp != null ? hdp.toFixed(1) + '%' : '–', `${L.HDG} on ${L.HDS}`, hdp != null ? P(hd, false, pool.filter(x => hd(x) != null)) : null, 'Save % on high-danger shots (goalies who faced 10+)'],
+      ['Rebounds', L.REB, `${L.xREB} expected`, P(x => (x.line.REB - x.line.xREB) / Math.max(1, x.line.SA) * 100, true), 'Rebounds given up vs expected, per shot; lower is better'], ['Minutes', L.MIN, `${Math.round(o.v.share * 100)}% of team`, P(x => x.line.MIN)]]) +
+      cspAll([['Shots against', L.SA], ['Expected goals against', L.xGA], ['High-danger goals / shots', `${L.HDG} / ${L.HDS}`], ['Expected rebounds', L.xREB], ['Share of team games', Math.round(o.v.share * 100) + '%']]) + cspKey(),
+      CSP_NOTE('NHL goalies with 3+ games', 'how it is made up'));
+  })();
   const luck = cs.box('🔍', 'Luck check', 'actual vs expected', cs.row('Goals against', cs.tag(L.xGA - L.GA, -4, 4, ['Stealing goals', 'Giving goals back', 'In line']), cs.vs(L.GA, L.xGA, L.xGA - L.GA, 1), 'Expected goals against = the chance each shot had of going in (location, type, rebound, rush). Fewer goals than expected = saves above expected.'));
   const exb = cs.box('🔮', 'Expected grade', `${Math.round(o.pw * 100)}% past seasons`, `<p style="margin:0;font-size:13px">Current <b>${o.g.toFixed(1)}</b> → expected <b>${o.eg.toFixed(1)}</b>. Goaltending swings a lot over a few weeks; the longer record is the better guide.</p>`);
   const crA = careerGlBody(o.id, false), crB = compGlBody(o.id, false);
